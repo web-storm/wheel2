@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GlobalAI Wheel - Community Event Winner Picker</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode.js/1.5.3/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -237,10 +237,18 @@
         #qr-code {
             display: flex;
             justify-content: center;
+            align-items: center;
             padding: 1rem;
             background: var(--bg-light);
             border-radius: 8px;
-            min-height: 250px;
+            min-height: 280px;
+        }
+
+        #qr-code canvas {
+            border: 3px solid var(--primary-accent);
+            border-radius: 8px;
+            background: white;
+            padding: 0.5rem;
         }
 
         .winner-display {
@@ -668,6 +676,11 @@
             const qrDiv = document.getElementById('qr-code')!;
             qrDiv.innerHTML = '';
 
+            if (state.participants.length === 0) {
+                qrDiv.innerHTML = '<p style="color: var(--text-tertiary); font-size: 0.9rem;">Add participants to generate QR</p>';
+                return;
+            }
+
             const data = {
                 participants: state.participants.map(p => p.name),
                 timestamp: new Date().toISOString()
@@ -675,13 +688,31 @@
 
             const shareUrl = `${window.location.origin}${window.location.pathname}?wheel=${btoa(JSON.stringify(data))}`;
 
-            new QRCode(qrDiv, {
-                text: shareUrl,
-                width: 200,
-                height: 200,
-                colorDark: '#1e224e',
-                colorLight: '#ffffff'
-            });
+            try {
+                QRCode.toCanvas(
+                    document.getElementById('qr-code'),
+                    shareUrl,
+                    {
+                        errorCorrectionLevel: 'H',
+                        type: 'image/png',
+                        width: 220,
+                        margin: 1,
+                        color: {
+                            dark: '#1e224e',
+                            light: '#ffffff'
+                        }
+                    },
+                    function(error: any) {
+                        if (error) {
+                            console.error('QR Code error:', error);
+                            qrDiv.innerHTML = '<p style="color: #ff6b6b;">Error generating QR code</p>';
+                        }
+                    }
+                );
+            } catch (error) {
+                console.error('QR Code generation failed:', error);
+                qrDiv.innerHTML = '<p style="color: #ff6b6b;">Error generating QR code</p>';
+            }
         }
 
         // Handle URL params for QR code
