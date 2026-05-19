@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalAI Wheel - Community Event Winner Picker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode.js/1.5.3/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-accent: #d5522b;
+            --primary-dark: #1e224e;
+            --bg-light: #f6f7f8;
+            --bg-white: #fff;
+            --text-dark: #091F2C;
+            --text-secondary: #444;
+            --text-tertiary: #666;
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #2d3465 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--bg-white);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-bottom: 4px solid var(--primary-accent);
+        }
+
+        header h1 {
+            color: var(--primary-dark);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            max-width: 1200px;
+            margin: 2rem auto;
+            gap: 2rem;
+            padding: 0 1rem;
+            width: 100%;
+        }
+
+        .wheel-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--bg-white);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .control-section {
+            flex: 0 0 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .control-panel {
+            background: var(--bg-white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .control-panel h3 {
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary-accent);
+            color: white;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #b83d1a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(213, 82, 43, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--primary-dark);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #151c3a;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .participants-list {
+            background: var(--bg-light);
+            padding: 1rem;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .participants-list h4 {
+            color: var(--primary-dark);
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .participant-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--primary-accent);
+        }
+
+        .participant-item span {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .participant-item button {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.8rem;
+            background: #f5f5f5;
+            color: var(--text-dark);
+            border: 1px solid #ddd;
+        }
+
+        .participant-item button:hover {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+
+        .qr-section {
+            background: var(--bg-white);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+
+        .qr-section h3 {
+            color: var(--primary-dark);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        #qr-code {
+            display: flex;
+            justify-content: center;
+            padding: 1rem;
+            background: var(--bg-light);
+            border-radius: 8px;
+            min-height: 250px;
+        }
+
+        .winner-display {
+            background: var(--bg-white);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .winner-display h3 {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .winner-display .winner-name {
+            color: var(--primary-accent);
+            font-size: 2rem;
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        .stats {
+            background: var(--bg-light);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-item {
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-label {
+            color: var(--text-tertiary);
+            font-size: 0.85rem;
+        }
+
+        .stat-value {
+            color: var(--primary-dark);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        @media (max-width: 992px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .control-section {
+                flex: none;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                margin: 1rem auto;
+                gap: 1rem;
+            }
+
+            .wheel-section,
+            .control-panel,
+            .qr-section {
+                padding: 1rem;
+            }
+
+            header h1 {
+                font-size: 1.3rem;
+            }
+
+            .winner-display .winner-name {
+                font-size: 1.5rem;
+            }
+        }
+
+        footer {
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            margin-top: auto;
+            font-size: 0.9rem;
+        }
+
+        .error {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .success {
+            color: #51cf66;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎡 GlobalAI Wheel</h1>
+        <p>Community Event Winner Picker</p>
+    </header>
+
+    <div class="container">
+        <div class="wheel-section">
+            <h2 style="color: var(--primary-dark); margin-bottom: 1.5rem;">Spin the Wheel</h2>
+            <canvas id="wheelCanvas" width="400" height="400"></canvas>
+            <button class="btn-primary" id="spinButton" onclick="spinWheel()">🎯 SPIN THE WHEEL</button>
+            <div class="winner-display">
+                <h3>Last Winner</h3>
+                <div class="winner-name" id="winnerName">-</div>
+            </div>
+        </div>
+
+        <div class="control-section">
+            <div class="control-panel">
+                <h3>Add Participants</h3>
+                <div class="form-group">
+                    <label for="nameInput">Name:</label>
+                    <input type="text" id="nameInput" placeholder="Enter name">
+                </div>
+                <button class="btn-primary" onclick="addParticipant()">Add to Wheel</button>
+                <div id="nameError"></div>
+            </div>
+
+            <div class="control-panel">
+                <h3>Bulk Add</h3>
+                <div class="form-group">
+                    <label for="bulkInput">Paste names (one per line):</label>
+                    <textarea id="bulkInput" placeholder="Name 1&#10;Name 2&#10;Name 3"></textarea>
+                </div>
+                <button class="btn-primary" onclick="addBulk()">Add All</button>
+            </div>
+
+            <div class="control-panel">
+                <h3>Participants</h3>
+                <div class="participants-list" id="participantsList">
+                    <p style="color: var(--text-tertiary); font-size: 0.9rem;">No participants yet</p>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Total</div>
+                        <div class="stat-value" id="participantCount">0</div>
+                    </div>
+                </div>
+                <button class="btn-secondary" onclick="clearAll()" style="margin-top: 1rem;">Clear All</button>
+            </div>
+
+            <div class="qr-section">
+                <h3>Share</h3>
+                <div id="qr-code"></div>
+                <p style="font-size: 0.85rem; color: var(--text-tertiary); margin-top: 1rem;">
+                    Scan to join the wheel
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Built with ❤️ for the Global AI Community • Privacy-first, GDPR compliant</p>
+    </footer>
+
+    <script>
+        interface Participant {
+            name: string;
+            id: string;
+        }
+
+        interface WheelState {
+            participants: Participant[];
+            isSpinning: boolean;
+            lastWinner: string | null;
+        }
+
+        const state: WheelState = {
+            participants: [],
+            isSpinning: false,
+            lastWinner: null
+        };
+
+        const colors = [
+            '#d5522b', '#e86c40', '#f08755', '#c23e1f', '#a83218',
+            '#1e224e', '#2d3465', '#3d4580', '#4d569c', '#5e67b8',
+            '#ff6b6b', '#ffa94d', '#74c0fc', '#8ce99a', '#cc5de8'
+        ];
+
+        const canvas = document.getElementById('wheelCanvas') as HTMLCanvasElement;
+        const ctx = canvas.getContext('2d')!;
+
+        function drawWheel(): void {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(centerX, centerY) - 10;
+
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (state.participants.length === 0) {
+                ctx.fillStyle = 'var(--text-tertiary)';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Add participants to start', centerX, centerY);
+                return;
+            }
+
+            const sliceAngle = (2 * Math.PI) / state.participants.length;
+
+            state.participants.forEach((participant, index) => {
+                const angle = index * sliceAngle;
+                const color = colors[index % colors.length];
+
+                // Draw slice
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle + sliceAngle);
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Draw text
+                const textAngle = angle + sliceAngle / 2;
+                const textRadius = radius * 0.65;
+                const textX = centerX + Math.cos(textAngle) * textRadius;
+                const textY = centerY + Math.sin(textAngle) * textRadius;
+
+                ctx.save();
+                ctx.translate(textX, textY);
+                ctx.rotate(textAngle);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+
+                const maxLength = 12;
+                const displayText = participant.name.length > maxLength
+                    ? participant.name.substring(0, maxLength) + '...'
+                    : participant.name;
+                ctx.fillText(displayText, 0, 0);
+                ctx.restore();
+            });
+
+            // Draw center circle
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 20, 0, 2 * Math.PI);
+            ctx.fillStyle = '#d5522b';
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Draw pointer
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - radius - 10);
+            ctx.lineTo(centerX - 10, centerY - radius + 10);
+            ctx.lineTo(centerX + 10, centerY - radius + 10);
+            ctx.closePath();
+            ctx.fillStyle = '#d5522b';
+            ctx.fill();
+        }
+
+        function addParticipant(): void {
+            const input = document.getElementById('nameInput') as HTMLInputElement;
+            const errorDiv = document.getElementById('nameError')!;
+            const name = input.value.trim();
+
+            if (!name) {
+                errorDiv.innerHTML = '<div class="error">Please enter a name</div>';
+                return;
+            }
+
+            if (state.participants.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+                errorDiv.innerHTML = '<div class="error">This name is already added</div>';
+                return;
+            }
+
+            state.participants.push({
+                name,
+                id: Math.random().toString(36).substr(2, 9)
+            });
+
+            input.value = '';
+            errorDiv.innerHTML = '';
+            updateUI();
+        }
+
+        function addBulk(): void {
+            const input = document.getElementById('bulkInput') as HTMLTextAreaElement;
+            const names = input.value
+                .split('\n')
+                .map(n => n.trim())
+                .filter(n => n.length > 0 && !state.participants.find(p => p.name.toLowerCase() === n.toLowerCase()));
+
+            if (names.length === 0) {
+                alert('No new names to add');
+                return;
+            }
+
+            names.forEach(name => {
+                state.participants.push({
+                    name,
+                    id: Math.random().toString(36).substr(2, 9)
+                });
+            });
+
+            input.value = '';
+            updateUI();
+        }
+
+        function removeParticipant(id: string): void {
+            state.participants = state.participants.filter(p => p.id !== id);
+            updateUI();
+        }
+
+        function clearAll(): void {
+            if (confirm('Are you sure you want to clear all participants?')) {
+                state.participants = [];
+                state.lastWinner = null;
+                updateUI();
+            }
+        }
+
+        function spinWheel(): void {
+            if (state.participants.length < 2) {
+                alert('Add at least 2 participants to spin');
+                return;
+            }
+
+            if (state.isSpinning) return;
+
+            state.isSpinning = true;
+            const spinButton = document.getElementById('spinButton') as HTMLButtonElement;
+            spinButton.disabled = true;
+
+            const rotations = 5 + Math.random() * 5;
+            const finalAngle = Math.random() * 360;
+            const totalRotation = rotations * 360 + finalAngle;
+
+            const duration = 4000;
+            const startTime = Date.now();
+            let currentRotation = 0;
+
+            function animate(): void {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                currentRotation = totalRotation * easeOut;
+
+                canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    state.isSpinning = false;
+                    spinButton.disabled = false;
+                    determineWinner(finalAngle);
+                }
+            }
+
+            canvas.style.transition = 'none';
+            animate();
+        }
+
+        function determineWinner(angle: number): void {
+            const normalizedAngle = (360 - angle) % 360;
+            const sliceAngle = 360 / state.participants.length;
+            const winnerIndex = Math.floor(normalizedAngle / sliceAngle) % state.participants.length;
+
+            state.lastWinner = state.participants[winnerIndex].name;
+
+            const winnerNameDiv = document.getElementById('winnerName')!;
+            winnerNameDiv.textContent = state.lastWinner;
+
+            // Celebrate animation
+            winnerNameDiv.style.animation = 'none';
+            setTimeout(() => {
+                winnerNameDiv.style.animation = 'pulse 0.6s ease-in-out';
+            }, 10);
+        }
+
+        function updateUI(): void {
+            drawWheel();
+            updateParticipantsList();
+            updateQRCode();
+
+            const count = document.getElementById('participantCount')!;
+            count.textContent = state.participants.length.toString();
+        }
+
+        function updateParticipantsList(): void {
+            const list = document.getElementById('participantsList')!;
+
+            if (state.participants.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-tertiary); font-size: 0.9rem;">No participants yet</p>';
+                return;
+            }
+
+            list.innerHTML = state.participants
+                .map(p => `
+                    <div class="participant-item">
+                        <span>${p.name}</span>
+                        <button onclick="removeParticipant('${p.id}')">Remove</button>
+                    </div>
+                `)
+                .join('');
+        }
+
+        function updateQRCode(): void {
+            const qrDiv = document.getElementById('qr-code')!;
+            qrDiv.innerHTML = '';
+
+            const data = {
+                participants: state.participants.map(p => p.name),
+                timestamp: new Date().toISOString()
+            };
+
+            const shareUrl = `${window.location.origin}${window.location.pathname}?wheel=${btoa(JSON.stringify(data))}`;
+
+            new QRCode(qrDiv, {
+                text: shareUrl,
+                width: 200,
+                height: 200,
+                colorDark: '#1e224e',
+                colorLight: '#ffffff'
+            });
+        }
+
+        // Handle URL params for QR code
+        function loadFromUrl(): void {
+            const params = new URLSearchParams(window.location.search);
+            const wheelData = params.get('wheel');
+
+            if (wheelData) {
+                try {
+                    const data = JSON.parse(atob(wheelData));
+                    state.participants = data.participants.map((name: string) => ({
+                        name,
+                        id: Math.random().toString(36).substr(2, 9)
+                    }));
+                    updateUI();
+                } catch (e) {
+                    console.error('Error loading wheel data:', e);
+                }
+            }
+        }
+
+        // Add CSS animation for pulse effect
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Handle Enter key for name input
+        document.getElementById('nameInput')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addParticipant();
+        });
+
+        // Initialize
+        loadFromUrl();
+        updateUI();
+    </script>
+</body>
+</html>
